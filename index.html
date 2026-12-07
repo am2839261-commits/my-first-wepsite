@@ -1,10 +1,175 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
-    <title>My First Website</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Studio - محرر الأكواد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- تصميم الموقع --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: #1e1e1e; color: #fff; height: 100vh; display: flex; flex-direction: column; }
+
+        /* الهيدر */
+        header {
+            background: #252526; padding: 15px 20px; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid #333;
+        }
+        header h1 { font-size: 1.2rem; color: #4cc9f0; }
+        .run-btn {
+            background: #4cc9f0; color: #000; border: none; padding: 8px 20px;
+            font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.3s;
+        }
+        .run-btn:hover { background: #63d6f7; }
+
+        /* حاوية المحرر والشاشة */
+        .container {
+            display: flex; flex: 1; overflow: hidden;
+        }
+
+        /* الجزء الشمال (المحرر) */
+        .editor-section {
+            flex: 1; display: flex; flex-direction: column; border-left: 2px solid #333;
+            background: #1e1e1e; min-width: 300px;
+        }
+
+        /* تابات المحرر */
+        .tabs {
+            display: flex; background: #2d2d2d;
+        }
+        .tab {
+            padding: 10px 20px; cursor: pointer; color: #888; font-size: 0.9rem;
+            border-bottom: 2px solid transparent; transition: 0.2s;
+        }
+        .tab:hover { color: #fff; }
+        .tab.active { color: #4cc9f0; border-bottom-color: #4cc9f0; background: #1e1e1e; }
+
+        /* صناديق الكتابة */
+        .code-area {
+            flex: 1; display: none; position: relative;
+        }
+        .code-area.active { display: block; }
+
+        textarea {
+            width: 100%; height: 100%; background: #1e1e1e; color: #d4d4d4;
+            border: none; padding: 15px; font-family: 'Courier New', Courier, monospace;
+            font-size: 14px; resize: none; outline: none; line-height: 1.5;
+            tab-size: 4;
+        }
+
+        /* الجزء اليمين (الشاشة الحية) */
+        .preview-section {
+            flex: 1; background: #fff; position: relative;
+        }
+        #preview-frame {
+            width: 100%; height: 100%; border: none; background: #fff;
+        }
+
+        /* لو الموقع على الموبايل، نخليهم فوق بعض */
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .editor-section { border-left: none; border-bottom: 2px solid #333; height: 50%; }
+            .preview-section { height: 50%; }
+        }
+    </style>
 </head>
 <body>
-    <h1>Hello World!</h1>
-    <p>My first HTML page</p>
+
+    <!-- الهيدر -->
+    <header>
+        <h1>💻 Code Studio</h1>
+        <button class="run-btn" onclick="runCode()">▶ تشغيل الكود</button>
+    </header>
+
+    <!-- الحاوية الرئيسية -->
+    <div class="container">
+        
+        <!-- قسم المحرر -->
+        <div class="editor-section">
+            <!-- التابات -->
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('html')">HTML</div>
+                <div class="tab" onclick="switchTab('css')">CSS</div>
+                <div class="tab" onclick="switchTab('js')">JS</div>
+            </div>
+
+            <!-- مربعات الكود -->
+            <div id="html-area" class="code-area active">
+                <textarea id="html-code" placeholder="<h1>مرحباً بك في Code Studio!</h1>"></textarea>
+            </div>
+            <div id="css-area" class="code-area">
+                <textarea id="css-code" placeholder="h1 { color: red; text-align: center; }"></textarea>
+            </div>
+            <div id="js-area" class="code-area">
+                <textarea id="js-code" placeholder="// اكتب جافاسكريبت هنا
+// console.log('Hello World');"></textarea>
+            </div>
+        </div>
+
+        <!-- قسم الشاشة الحية -->
+        <div class="preview-section">
+            <iframe id="preview-frame"></iframe>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. التبديل بين التابات
+        function switchTab(tabName) {
+            // إخفاء كل التابات والمربعات
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.code-area').forEach(a => a.classList.remove('active'));
+
+            // إظهار المطلوب
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-area').classList.add('active');
+        }
+
+        // 2. تحديث الشاشة الحية (Live Preview)
+        function updatePreview() {
+            const html = document.getElementById('html-code').value;
+            const css = document.getElementById('css-code').value;
+            const js = document.getElementById('js-code').value;
+            
+            const frame = document.getElementById('preview-frame');
+            const doc = frame.contentWindow.document;
+
+            // بنجمع الكود كله ونحطه في الشاشة
+            doc.open();
+            doc.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>${css}</style>
+                </head>
+                <body>
+                    ${html}
+                    <script>
+                        try {
+                            ${js}
+                        } catch (e) {
+                            console.error(e);
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            doc.close();
+        }
+
+        // 3. زرار التشغيل اليدوي
+        function runCode() {
+            updatePreview();
+        }
+
+        // 4. التحديث التلقائي أول ما تكتب
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(textarea => {
+            textarea.addEventListener('input', updatePreview);
+        });
+
+        // 5. تشغيل الكود الافتراضي أول ما الموقع يفتح
+        window.onload = updatePreview;
+    </script>
 </body>
 </html>
