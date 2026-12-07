@@ -3,173 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code Studio - محرر الأكواد</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <title>Crepe Town | كريب تاون</title>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
     <style>
-        /* --- تصميم الموقع --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { background-color: #1e1e1e; color: #fff; height: 100vh; display: flex; flex-direction: column; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Almarai', sans-serif; }
+        body { background-color: #000; color: #fff; overflow: hidden; height: 100vh; }
 
-        /* الهيدر */
-        header {
-            background: #252526; padding: 15px 20px; display: flex; justify-content: space-between;
-            align-items: center; border-bottom: 1px solid #333;
-        }
-        header h1 { font-size: 1.2rem; color: #4cc9f0; }
-        .run-btn {
-            background: #4cc9f0; color: #000; border: none; padding: 8px 20px;
-            font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.3s;
-        }
-        .run-btn:hover { background: #63d6f7; }
-
-        /* حاوية المحرر والشاشة */
-        .container {
-            display: flex; flex: 1; overflow: hidden;
+        /* --- شاشة الإعلان السينمائي --- */
+        #cinematic-ad {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000; z-index: 10000; overflow: hidden;
+            transition: opacity 1.5s ease-in-out;
         }
 
-        /* الجزء الشمال (المحرر) */
-        .editor-section {
-            flex: 1; display: flex; flex-direction: column; border-left: 2px solid #333;
-            background: #1e1e1e; min-width: 300px;
+        .scene {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            opacity: 0; 
+            animation-duration: 2.5s;
+            animation-timing-function: ease-in-out;
+            animation-fill-mode: forwards;
         }
 
-        /* تابات المحرر */
-        .tabs {
-            display: flex; background: #2d2d2d;
+        /* 1. لقطة قريبة للكريب */
+        .scene-1 {
+            background-image: url('https://images.unsplash.com/photo-1519671282429-b44660ead0a7?q=80&w=2070&auto=format&fit=crop');
+            animation-name: sceneFade;
+            animation-delay: 0s;
         }
-        .tab {
-            padding: 10px 20px; cursor: pointer; color: #888; font-size: 0.9rem;
-            border-bottom: 2px solid transparent; transition: 0.2s;
+        /* 2. لقطة سكب الجبنة والصوص */
+        .scene-2 {
+            background-image: url('https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=2070&auto=format&fit=crop');
+            animation-name: sceneFade;
+            animation-delay: 2.5s;
         }
-        .tab:hover { color: #fff; }
-        .tab.active { color: #4cc9f0; border-bottom-color: #4cc9f0; background: #1e1e1e; }
-
-        /* صناديق الكتابة */
-        .code-area {
-            flex: 1; display: none; position: relative;
-        }
-        .code-area.active { display: block; }
-
-        textarea {
-            width: 100%; height: 100%; background: #1e1e1e; color: #d4d4d4;
-            border: none; padding: 15px; font-family: 'Courier New', Courier, monospace;
-            font-size: 14px; resize: none; outline: none; line-height: 1.5;
-            tab-size: 4;
+        /* 3. لقطة التسوية والحشو */
+        .scene-3 {
+            background-image: url('https://images.unsplash.com/photo-1550617931-e17a7b70dce2?q=80&w=2070&auto=format&fit=crop');
+            animation-name: sceneFade;
+            animation-delay: 5s;
         }
 
-        /* الجزء اليمين (الشاشة الحية) */
-        .preview-section {
-            flex: 1; background: #fff; position: relative;
-        }
-        #preview-frame {
-            width: 100%; height: 100%; border: none; background: #fff;
+        @keyframes sceneFade {
+            0% { opacity: 0; transform: scale(1.1); }
+            10% { opacity: 1; }
+            90% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; }
         }
 
-        /* لو الموقع على الموبايل، نخليهم فوق بعض */
-        @media (max-width: 768px) {
-            .container { flex-direction: column; }
-            .editor-section { border-left: none; border-bottom: 2px solid #333; height: 50%; }
-            .preview-section { height: 50%; }
+        /* --- شاشة الموقع النهائية --- */
+        #main-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #0a0502; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            opacity: 0; transition: opacity 1.5s ease-in-out;
+            pointer-events: none; z-index: 10001;
+            background: radial-gradient(circle at center, #1a0f0a 0%, #000000 100%);
         }
+
+        .logo {
+            width: 300px; max-width: 80%; height: 300px;
+            /* ⚠️⚠️ غير الرابط ده لرابط صورة اللوجو بتاعتك ⚠️⚠️ */
+            background-image: url('https://i.postimg.cc/your-logo-link-here.jpg'); 
+            background-size: contain; background-position: center; background-repeat: no-repeat;
+            filter: drop-shadow(0 0 30px rgba(255, 165, 0, 0.6));
+            animation: float 3s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.03); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 87, 34, 0.8);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        .order-btn {
+            padding: 15px 50px;
+            background: #ff5722; color: #fff; text-decoration: none;
+            font-size: 1.3rem; font-weight: bold; border-radius: 50px;
+            box-shadow: 0 0 20px rgba(255, 87, 34, 0.6);
+            transition: 0.3s; border: 2px solid #ff5722;
+        }
+
+        .order-btn:hover {
+            background: transparent; color: #ff5722; transform: scale(1.05);
+        }
+
+        .hide { opacity: 0; pointer-events: none; }
+        .show { opacity: 1; pointer-events: all; }
     </style>
 </head>
 <body>
 
-    <!-- الهيدر -->
-    <header>
-        <h1>💻 Code Studio</h1>
-        <button class="run-btn" onclick="runCode()">▶ تشغيل الكود</button>
-    </header>
+    <!-- شاشة الإعلان السينمائي -->
+    <div id="cinematic-ad">
+        <div class="scene scene-1"></div>
+        <div class="scene scene-2"></div>
+        <div class="scene scene-3"></div>
+    </div>
 
-    <!-- الحاوية الرئيسية -->
-    <div class="container">
-        
-        <!-- قسم المحرر -->
-        <div class="editor-section">
-            <!-- التابات -->
-            <div class="tabs">
-                <div class="tab active" onclick="switchTab('html')">HTML</div>
-                <div class="tab" onclick="switchTab('css')">CSS</div>
-                <div class="tab" onclick="switchTab('js')">JS</div>
-            </div>
-
-            <!-- مربعات الكود -->
-            <div id="html-area" class="code-area active">
-                <textarea id="html-code" placeholder="<h1>مرحباً بك في Code Studio!</h1>"></textarea>
-            </div>
-            <div id="css-area" class="code-area">
-                <textarea id="css-code" placeholder="h1 { color: red; text-align: center; }"></textarea>
-            </div>
-            <div id="js-area" class="code-area">
-                <textarea id="js-code" placeholder="// اكتب جافاسكريبت هنا
-// console.log('Hello World');"></textarea>
-            </div>
-        </div>
-
-        <!-- قسم الشاشة الحية -->
-        <div class="preview-section">
-            <iframe id="preview-frame"></iframe>
-        </div>
-
+    <!-- شاشة الموقع النهائية -->
+    <div id="main-screen">
+        <div class="logo"></div>
+        <h1 class="title">Crepe Town</h1>
+        <p class="subtitle">أشهى الكريبات في حلوان</p>
+        <a href="https://wa.me/201004907179" target="_blank" class="order-btn">اطلب الآن 🛒</a>
     </div>
 
     <script>
-        // 1. التبديل بين التابات
-        function switchTab(tabName) {
-            // إخفاء كل التابات والمربعات
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.code-area').forEach(a => a.classList.remove('active'));
+        document.addEventListener("DOMContentLoaded", function() {
+            const cinematicAd = document.getElementById('cinematic-ad');
+            const mainScreen = document.getElementById('main-screen');
 
-            // إظهار المطلوب
-            event.target.classList.add('active');
-            document.getElementById(tabName + '-area').classList.add('active');
-        }
-
-        // 2. تحديث الشاشة الحية (Live Preview)
-        function updatePreview() {
-            const html = document.getElementById('html-code').value;
-            const css = document.getElementById('css-code').value;
-            const js = document.getElementById('js-code').value;
-            
-            const frame = document.getElementById('preview-frame');
-            const doc = frame.contentWindow.document;
-
-            // بنجمع الكود كله ونحطه في الشاشة
-            doc.open();
-            doc.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <style>${css}</style>
-                </head>
-                <body>
-                    ${html}
-                    <script>
-                        try {
-                            ${js}
-                        } catch (e) {
-                            console.error(e);
-                        }
-                    <\/script>
-                </body>
-                </html>
-            `);
-            doc.close();
-        }
-
-        // 3. زرار التشغيل اليدوي
-        function runCode() {
-            updatePreview();
-        }
-
-        // 4. التحديث التلقائي أول ما تكتب
-        const textareas = document.querySelectorAll('textarea');
-        textareas.forEach(textarea => {
-            textarea.addEventListener('input', updatePreview);
+            // بعد 7.5 ثواني (مدة عرض الصور التلاتة)، نخفي الإعلان ونظهر الموقع
+            setTimeout(() => {
+                cinematicAd.classList.add('hide');
+                mainScreen.classList.add('show');
+            }, 7500); 
         });
-
-        // 5. تشغيل الكود الافتراضي أول ما الموقع يفتح
-        window.onload = updatePreview;
     </script>
 </body>
 </html>
